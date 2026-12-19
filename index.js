@@ -23,12 +23,14 @@ async function loadPlugins() {
             if (file.endsWith('.js')) {
                 const pluginPath = `file://${path.join(pluginsDir, file)}`;
                 const plugin = await import(pluginPath);
-                const pluginData = plugin.default;
-                
-                if (pluginData && pluginData.meta && pluginData.handler) {
-                    app[pluginData.meta.method.toLowerCase()](pluginData.meta.path, pluginData.handler);
-                    apiList.push(pluginData.meta);
-                    console.log(`✅ Loaded: ${pluginData.meta.name}`);
+                const pluginData = Array.isArray(plugin.default) ? plugin.default : [plugin.default];
+
+                for (const item of pluginData) {
+                    if (item && item.meta && item.handler) {
+                        app[item.meta.method.toLowerCase()](item.meta.path, item.handler);
+                        apiList.push(item.meta);
+                        console.log(`✅ Loaded: ${item.meta.name}`);
+                    }
                 }
             }
         }

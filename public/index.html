@@ -7,17 +7,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #E0F2FE; --dark: #1E293B; --primary: #34D399; --accent: #F472B6; --yellow: #FDE047; --white: #FFFFFF; --shadow: 4px 4px 0px var(--dark); --code-bg: #1E1B4B; --text-main: #1E293B;
+            --bg: #F4F6F8; --dark: #334155; --primary: #A7C4BC; --accent: #7C8FA6; --yellow: #D8C690; --white: #FFFFFF; --shadow: 3px 3px 0px rgba(51, 65, 85, 0.18); --code-bg: #263238; --text-main: #334155;
         }
         [data-theme="dark"] {
-            --bg: #0F172A; --dark: #F8FAFC; --primary: #10B981; --accent: #EC4899; --yellow: #EAB308; --white: #1E293B; --shadow: 4px 4px 0px var(--dark); --code-bg: #020617; --text-main: #F8FAFC;
+            --bg: #18212B; --dark: #D7DEE6; --primary: #58736C; --accent: #71849A; --yellow: #9B8C5A; --white: #24313D; --shadow: 3px 3px 0px rgba(0, 0, 0, 0.2); --code-bg: #101820; --text-main: #D7DEE6;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Space Grotesk', sans-serif; background-color: var(--bg); color: var(--text-main); min-height: 100vh; transition: background-color 0.3s, color 0.3s; }
         #particles-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
         .brutal-box { border: 3px solid var(--dark); box-shadow: var(--shadow); border-radius: 12px; background-color: var(--white); transition: all 0.3s; }
         
-        header { background-color: var(--primary); border-bottom: 3px solid var(--dark); padding: 16px; position: sticky; top: 0; z-index: 10; transition: all 0.3s; }
+        header { background-color: var(--primary); border-bottom: 2px solid var(--dark); padding: 16px; position: sticky; top: 0; z-index: 10; transition: all 0.3s; }
         .header-inner { max-width: 900px; margin: 0 auto; background-color: var(--white); border: 3px solid var(--dark); border-radius: 50px; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 3px 3px 0px var(--dark); }
         .logo { font-weight: 700; font-size: 1.2rem; color: var(--text-main); }
         .nav-actions { display: flex; gap: 12px; align-items: center; }
@@ -47,7 +47,7 @@
         .path { font-family: 'Fira Code', monospace; font-size: 0.85rem; background: rgba(0,0,0,0.05); padding: 4px 8px; border-radius: 4px; border: 1px solid var(--dark); word-break: break-all; }
         [data-theme="dark"] .path { background: rgba(255,255,255,0.1); }
         .card p { font-size: 0.95rem; opacity: 0.8; flex-grow: 1; line-height: 1.4; }
-        .btn-open { width: 100%; padding: 12px; border: 3px solid var(--dark); border-radius: 8px; background: var(--accent); color: #fff; font-weight: 700; font-size: 1rem; box-shadow: 3px 3px 0px var(--dark); cursor: pointer; transition: all 0.1s; margin-top: auto; }
+        .btn-open { width: 100%; padding: 12px; border: 2px solid var(--dark); border-radius: 8px; background: var(--accent); color: #fff; font-weight: 700; font-size: 1rem; box-shadow: 2px 2px 0px rgba(51, 65, 85, 0.2); cursor: pointer; transition: all 0.1s; margin-top: auto; }
         .btn-open:active { transform: translate(3px, 3px); box-shadow: none; }
 
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; backdrop-filter: blur(4px); }
