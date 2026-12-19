@@ -6,7 +6,7 @@ export default {
     meta: {
         id: 'tiktok-dl', name: 'TikTok Downloader', path: '/api/download/tiktok',
         method: 'POST', category: 'Downloader', desc: 'Ambil video/foto TikTok tanpa watermark (Auto-Fallback System).',
-        params: [{ key: 'url', label: 'URL TikTok', placeholder: 'https://vt.tiktok.com/...' }]
+        params: [{ key: 'url', label: 'URL TikTok', placeholder: 'https://vt.tiktok.com/...', type: 'tiktok-url' }]
     },
     handler: async (req, res) => {
         const { url } = req.body;

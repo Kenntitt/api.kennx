@@ -6,11 +6,14 @@
       "use": "@vercel/node",
       "config": {
         "includeFiles": [
+          "public/**",
           "plugins/**",
+          "lib/**",
           "legacy/**",
           "storage/**",
           "node_modules/@napi-rs/canvas/**",
-          "node_modules/@napi-rs/canvas-linux-x64-gnu/**"
+          "node_modules/@napi-rs/canvas-linux-x64-gnu/**",
+          "node_modules/@napi-rs/canvas-android-arm64/**"
         ],
         "memory": 1024,
         "maxDuration": 60

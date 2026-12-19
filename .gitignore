@@ -11,3 +11,9 @@ user
 pnpm-workspace.yaml
 .gitconfig
 .git
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+.vercel/

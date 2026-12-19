@@ -1,8 +1,18 @@
-import { createCanvas, loadImage, GlobalFonts, Path2D } from '@napi-rs/canvas';
+let createCanvas;
+let loadImage;
+let GlobalFonts;
+let Path2D;
+try {
+  ({ createCanvas, loadImage, GlobalFonts, Path2D } = await import('@napi-rs/canvas'));
+} catch {
+  console.warn('⚠️ Image generator nonaktif: binding native @napi-rs/canvas tidak tersedia.');
+}
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { randomUUID } from 'node:crypto';
+import { assertPublicUrl } from '../lib/validation.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -38,13 +48,38 @@ function drawText(ctx, text, x, y, size, weight = 'regular') {
 
 const rawUrl = u => u.replace(/^https?:\/\/github\.com\/([^/]+\/[^/]+)\/blob\//, 'https://raw.githubusercontent.com/$1/');
 async function fetchBuf(url) {
-  const res = await fetch(rawUrl(url), { headers: { 'User-Agent': 'Mozilla/5.0' }, redirect: 'follow', signal: AbortSignal.timeout(10000) });
-  if (!res.ok) throw new Error(`${res.status} ${url}`); return Buffer.from(await res.arrayBuffer());
+  let currentUrl = rawUrl(url);
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const checkedUrl = await assertPublicUrl(currentUrl);
+    const res = await fetch(checkedUrl, { headers: { 'User-Agent': 'Mozilla/5.0' }, redirect: 'manual', signal: AbortSignal.timeout(10000) });
+    if ([301, 302, 303, 307, 308].includes(res.status)) {
+      const location = res.headers.get('location');
+      if (!location) throw new Error('URL gambar memberikan redirect yang tidak valid.');
+      currentUrl = new URL(location, checkedUrl).href;
+      continue;
+    }
+    if (!res.ok) throw new Error(`${res.status} ${checkedUrl}`);
+    const contentLength = Number(res.headers.get('content-length'));
+    if (contentLength > 20 * 1024 * 1024) throw new Error('Gambar melebihi batas ukuran 20 MB.');
+    const chunks = [];
+    let total = 0;
+    for await (const chunk of res.body) {
+      total += chunk.length;
+      if (total > 20 * 1024 * 1024) throw new Error('Gambar melebihi batas ukuran 20 MB.');
+      chunks.push(chunk);
+    }
+    return Buffer.concat(chunks, total);
+  }
+  throw new Error('URL gambar terlalu banyak dialihkan.');
 }
 
 async function cached(url, file) {
   const dest = join(ASSETS.dir, file); if (existsSync(dest)) return dest;
-  await mkdir(dirname(dest), { recursive: true }); await writeFile(dest, await fetchBuf(url)); return dest;
+  await mkdir(dirname(dest), { recursive: true });
+  const temporaryFile = join(dirname(dest), `${randomUUID()}.tmp`);
+  try { await writeFile(temporaryFile, await fetchBuf(url)); await (await import('node:fs/promises')).rename(temporaryFile, dest); }
+  catch (error) { await (await import('node:fs/promises')).rm(temporaryFile, { force: true }); throw error; }
+  return dest;
 }
 
 async function ensureFont() {
@@ -155,10 +190,8 @@ function drawBg(ctx) {
 }
 async function loadInputImage(src) {
   if (!src) return null;
-  try {
-    if (/^https?:\/\//.test(src)) return await loadImage(await fetchBuf(src));
-    return await loadImage(await readFile(resolve(process.cwd(), src)));
-  } catch (e) { warn('gambar gagal: ' + e.message); return null }
+  try { return await loadImage(await fetchBuf(src)); }
+  catch (e) { throw new Error(`Gambar tidak dapat dimuat: ${e.message}`); }
 }
 
 function drawWifi(ctx, cx, cy) {
@@ -311,7 +344,7 @@ function drawMenu(ctx) {
 async function generateChatImage(params) {
   const INPUT = {
     text: params.text || 'shui yun shen chu, yan zi gui lai 🌸', image: params.image || '', time: params.time || '13.45',
-    bubbleTime: params.bubbleTime || '', network: params.network || '4G', signal: params.signal || 4, battery: params.battery || 50,
+    bubbleTime: params.bubbleTime || '', network: params.network || '4G', signal: params.signal || 4, battery: params.battery ?? 50,
     charging: params.charging === 'true', reactions: params.reactions ? params.reactions.split(',') : ['👍', '❤️', '😂', '😮', '😢', '🙏', '🌺'],
   };
   await ensureFont(); await loadEmojiMap(); bgImg = await loadBackground(); let img = await loadInputImage(INPUT.image);
@@ -329,13 +362,14 @@ export default {
     category: 'Image', desc: 'Generate gambar fake iPhone Chat (Support ?raw=true).',
     params: [
       { key: 'text', label: 'Teks Pesan', placeholder: 'Halo dunia!', type: 'text' },
-      { key: 'image', label: 'URL Gambar (Opsional)', placeholder: 'https://...', type: 'text' },
-      { key: 'time', label: 'Waktu', placeholder: '13:45', type: 'text' },
-      { key: 'battery', label: 'Baterai (0-100)', placeholder: '50', type: 'number' }
+      { key: 'image', label: 'URL Gambar (Opsional)', placeholder: 'https://...', type: 'url', required: false },
+      { key: 'time', label: 'Waktu', placeholder: '13:45', type: 'text', required: false },
+      { key: 'battery', label: 'Baterai (0-100)', placeholder: '50', type: 'number', min: 0, max: 100, required: false }
     ]
   },
   handler: async (req, res) => {
     try {
+      if (!createCanvas) return res.status(503).json({ creator: 'API KENNX', success: false, error: 'Generator gambar memerlukan binding native canvas yang tidak tersedia pada platform ini.' });
       const buffer = await generateChatImage(req.query);
       if (req.query.raw === 'true') { res.setHeader('Content-Type', 'image/png'); return res.send(buffer); }
       res.json({ creator: "API KENNX", success: true, data: { format: 'png', base64: `data:image/png;base64,${buffer.toString('base64')}`, note: 'Tambahkan ?raw=true di URL untuk melihat gambar langsung.' } });

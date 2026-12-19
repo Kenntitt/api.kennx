@@ -261,7 +261,7 @@
                 inputsContainer.innerHTML = activeTool.params.map(p => `
                     <div class="form-group">
                         <label>${p.label}</label>
-                        <input type="text" id="param-${p.key}" placeholder="${p.placeholder}" required>
+                        <input type="${p.type === 'number' ? 'number' : 'text'}" id="param-${p.key}" placeholder="${p.placeholder}"${p.required ? ' required' : ''}${p.min != null ? ` min="${p.min}"` : ''}${p.max != null ? ` max="${p.max}"` : ''}>
                     </div>
                 `).join('');
             } else { formSection.style.display = 'none'; }
@@ -335,7 +335,7 @@
                 if (activeTool.method === 'GET' && queryParams.toString()) url += `?${queryParams.toString()}`;
                 if (activeTool.method === 'POST') options.headers['Content-Type'] = 'application/json';
 
-                const response = await fetch(url, options);
+                const response = await fetch(url, { ...options, signal: AbortSignal.timeout(60000) });
                 const textResponse = await response.text();
                 
                 let resData;

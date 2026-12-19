@@ -48,7 +48,7 @@ export default {
         desc: 'Chat dengan Asynt AI.',
         params: [
             { key: 'prompt', label: 'Pertanyaan / Prompt', placeholder: 'Halo, siapa kamu?', type: 'text' },
-            { key: 'session', label: 'Session ID (Opsional)', placeholder: 'session_xxxxxx', type: 'text' }
+            { key: 'session', label: 'Session ID (Opsional)', placeholder: 'session_xxxxxx', type: 'text', required: false }
         ]
     },
     handler: async (req, res) => {

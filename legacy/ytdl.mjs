@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // yt-downloader.mjs
 // Mengunduh Video dan Audio YouTube secara terpisah (Tanpa FFmpeg)
-import path from 'node:path'
+import { createWriteStream } from 'node:fs'
 import { pipeline } from 'node:stream/promises'
+import { Quality, Ytdl } from '@distube/ytdl-core'
 
 const urlArg = process.argv[2]
 
@@ -12,26 +13,28 @@ if (!urlArg) {
   process.exit(1)
 }
 
-if (!ytdl.validateURL(urlArg)) {
-  console.error('Error: URL YouTube tidak valid.')  process.exit(1)
+const youtube = new Ytdl()
+if (!Ytdl.validateURL(urlArg)) {
+  console.error('Error: URL YouTube tidak valid.')
+  process.exit(1)
 }
 
 const downloadMedia = async (url, type, formatOptions, ext) => {
   console.log(`\n⏳ Memulai unduhan ${type.toUpperCase()} (format .${ext})...`)
   
   // Ambil info video untuk mendapatkan judul
-  const info = await ytdl.getInfo(url)
+  const info = await youtube.getInfo(url)
   const rawTitle = info.videoDetails.title
   // Bersihkan judul dari karakter yang tidak diizinkan di nama file
   const safeTitle = rawTitle.replace(/[\\/:*?"<>|]/g, '_').substring(0, 80)
   const filename = `${safeTitle}_${type}.${ext}`
 
-  const stream = ytdl(url, { 
-    quality: formatOptions,
-    filter: type === 'video' ? 'videoonly' : 'audioonly'
+  const stream = youtube.download(info, {
+    quality: type === 'video' ? Quality.HighestVideo : Quality.HighestAudio,
+    filter: { hasVideo: type === 'video', hasAudio: type === 'audio' }
   })
 
-  const writeStream = fs.createWriteStream(filename)
+  const writeStream = createWriteStream(filename)
 
   // Tampilkan progres
   let starttime = Date.now()
@@ -59,10 +62,10 @@ const main = async () => {
   
   // 1. Unduh Video (Kualitas tertinggi, biasanya 1080p/720p MP4)
   // itag 137 = 1080p, 22 = 720p (biasanya sudah include audio, tapi kita paksa videoonly)
-  await downloadMedia(urlArg, 'video', 'highestvideo', 'mp4')
+  await downloadMedia(urlArg, 'video', null, 'mp4')
 
   // 2. Unduh Audio (Kualitas tertinggi, biasanya M4A)
-  await downloadMedia(urlArg, 'audio', 'highestaudio', 'm4a')
+  await downloadMedia(urlArg, 'audio', null, 'm4a')
 
   console.log('\n🎉 Semua unduhan selesai!')
   console.log('💡 Tips: Untuk menontonnya bersamaan, buka file video menggunakan VLC, lalu drag/load file audio-nya secara manual ke VLC. Atau konversi ke MP4 menggunakan FFmpeg jika mau digabung permanen.')
